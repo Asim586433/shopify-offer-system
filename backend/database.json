@@ -1,0 +1,61 @@
+{
+  "products": {
+    "101": {
+      "id": "101",
+      "name": "Test Product",
+      "windowStartTime": "2026-04-02T00:00:00.000Z",
+      "offers": [
+        {
+          "offer_price": 10,
+          "timestamp": "2026-04-02T00:10:00.000Z",
+          "user_id": "anon-1"
+        },
+        {
+          "offer_price": 12,
+          "timestamp": "2026-04-02T00:15:00.000Z",
+          "user_id": "anon-2"
+        },
+        {
+          "offer_price": 15,
+          "timestamp": "2026-04-02T00:20:00.000Z",
+          "user_id": "anon-3"
+        },
+        {
+          "offer_price": 9,
+          "timestamp": "2026-04-02T00:25:00.000Z",
+          "user_id": "anon-4"
+        },
+        {
+          "offer_price": 11,
+          "timestamp": "2026-04-02T00:30:00.000Z",
+          "user_id": "anon-5"
+        },
+        {
+          "offer_price": 14,
+          "timestamp": "2026-04-02T00:35:00.000Z",
+          "user_id": "anon-6"
+        },
+        {
+          "offer_price": 22.5,
+          "timestamp": "2026-04-02T01:33:48.085Z",
+          "user_id": "test-user-1khfev"
+        },
+        {
+          "offer_price": 35.5,
+          "timestamp": "2026-04-02T01:35:47.163Z",
+          "user_id": "anon-bc6bm5siq"
+        },
+        {
+          "offer_price": 9,
+          "timestamp": "2026-04-02T01:36:12.724Z",
+          "user_id": "anon-bc6bm5siq"
+        },
+        {
+          "offer_price": 32,
+          "timestamp": "2026-04-02T01:36:17.441Z",
+          "user_id": "anon-bc6bm5siq"
+        }
+      ]
+    }
+  }
+}

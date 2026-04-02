@@ -1,0 +1,12 @@
+{
+  "name": "shopify-offer-system",
+  "version": "1.0.0",
+  "description": "Simple Shopify Offer System MVP",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
