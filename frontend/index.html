@@ -217,18 +217,34 @@
         return userId;
       }
 
+      // Github Pages Static Demo Mode (No Backend Required)
       async function fetchOfferData(productId) {
         try {
-          const offersRes = await fetch(`${API_BASE_URL}/offers?product_id=${productId}`);
-          const offersData = await offersRes.json();
+          // Simulated delay
+          await new Promise(r => setTimeout(r, 500));
           
-          const marketRes = await fetch(`${API_BASE_URL}/market-price?product_id=${productId}`);
-          const marketData = await marketRes.json();
+          // Dummy Offers Data
+          const offersData = {
+            product_id: productId,
+            total_offers: 7,
+            lowest_offer: 9.00,
+            highest_offer: 25.50,
+            is_window_open: true,
+            recent_offers: [
+              { user_id: 'anon-x9f', offer_price: 25.50, timestamp: new Date().toISOString() },
+              { user_id: 'anon-abc', offer_price: 22.00, timestamp: new Date(Date.now() - 3600000).toISOString() },
+              { user_id: 'anon-def', offer_price: 15.00, timestamp: new Date(Date.now() - 7200000).toISOString() }
+            ]
+          };
+          
+          // Dummy Market Data
+          const marketData = {
+            market_price: 18.50
+          };
 
           renderDashboard(offersData, marketData);
         } catch (error) {
-          console.error('Error fetching offer data:', error);
-          document.getElementById('offer-status').innerHTML = '<p class="error-text">Unable to load market data. Make sure backend is running.</p>';
+          console.error(error);
         }
       }
 
@@ -285,9 +301,7 @@
         
         const submitBtn = document.getElementById('submit-offer-btn');
         const messageEl = document.getElementById('offer-message');
-        const productId = document.getElementById('product-id').value;
         const price = document.getElementById('offer-price').value;
-        const userId = getAnonUserId();
 
         submitBtn.disabled = true;
         submitBtn.innerText = 'Submitting...';
@@ -295,33 +309,23 @@
         messageEl.innerText = '';
 
         try {
-          const response = await fetch(`${API_BASE_URL}/offer`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              product_id: productId,
-              offer_price: price,
-              user_id: userId
-            })
-          });
+          // Simulate network delay
+          await new Promise(r => setTimeout(r, 800));
 
-          const data = await response.json();
+          messageEl.className = 'success-text';
+          messageEl.innerText = `Offer of $${price} submitted successfully! (Demo Mode)`;
+          document.getElementById('offer-price').value = '';
+          
+          // In static mode, we don't actually fetch backend, we just pretend it updated
+          const listContainer = document.getElementById('recent-offers-list');
+          const li = document.createElement('li');
+          const timeString = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          li.innerHTML = `<span><strong class="anon-user">User You</strong></span> <span>$${parseFloat(price).toFixed(2)} <small style="color: #999; margin-left: 5px;">${timeString}</small></span>`;
+          listContainer.insertBefore(li, listContainer.firstChild);
 
-          if (response.ok) {
-            messageEl.className = 'success-text';
-            messageEl.innerText = 'Offer submitted successfully!';
-            document.getElementById('offer-price').value = '';
-            fetchOfferData(productId);
-          } else {
-            messageEl.className = 'error-text';
-            messageEl.innerText = data.error || 'An error occurred';
-          }
         } catch (error) {
-          console.error('Submission error:', error);
           messageEl.className = 'error-text';
-          messageEl.innerText = 'Connection error. Please try again.';
+          messageEl.innerText = 'Error submitting. Please try again.';
         } finally {
           submitBtn.disabled = false;
           submitBtn.innerText = 'Submit Offer';

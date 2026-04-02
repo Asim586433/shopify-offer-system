@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Offer System - Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .product-page-mockup {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        .product-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .product-price {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="product-page-mockup">
+    <div class="product-title">Test Product</div>
+    <div class="product-price">$20.00 Original Price</div>
+
+    <!-- Include offer-form code below -->
+    <div id="shopify-offer-system" class="offer-system-container">
+      <h3>Make an Offer</h3>
+      
+      <div id="offer-status" class="offer-status">
+        <p>Loading market data...</p>
+      </div>
+
+      <div id="offer-form-container">
+        <form id="offer-form" onsubmit="submitOffer(event)">
+          <!-- Simulated Liquid -> just a static hidden input -->
+          <input type="hidden" id="product-id" name="product_id" value="101">
+          
+          <div class="input-group">
+            <label for="offer-price">Your Price Offer ($)</label>
+            <input type="number" id="offer-price" name="offer_price" min="1" step="0.01" required>
+          </div>
+          
+          <button type="submit" id="submit-offer-btn" class="btn">Submit Offer</button>
+        </form>
+        <div id="offer-message"></div>
+      </div>
+
+      <div class="recent-offers-section">
+        <h4>Recent Offers</h4>
+        <ul id="recent-offers-list">
+          <!-- Offers will be populated here -->
+        </ul>
+      </div>
+    </div>
+
+    <style>
+      .offer-system-container {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        background-color: #f9f9f9;
+        font-family: inherit;
+      }
+      .offer-system-container h3 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #000;
+      }
+      .offer-status {
+        background: #fff;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+      .market-stats {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .stat-box {
+        flex: 1 1 calc(50% - 10px);
+        background: #f1f5f9;
+        padding: 10px;
+        border-radius: 4px;
+        text-align: center;
+      }
+      .stat-box .label {
+        font-size: 12px;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+      .stat-box .value {
+        font-size: 18px;
+        font-weight: bold;
+        color: #0f172a;
+        margin-top: 5px;
+      }
+      .market-price-box {
+        width: 100%;
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      .market-price-box.final {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .input-group {
+        margin-bottom: 15px;
+      }
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #333;
+      }
+      .input-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      .btn {
+        width: 100%;
+        padding: 12px;
+        background-color: #000;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .btn:hover {
+        background-color: #333;
+      }
+      .btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+      }
+      #offer-message {
+        margin-top: 10px;
+        font-size: 14px;
+        text-align: center;
+      }
+      .success-text { color: #166534; }
+      .error-text { color: #991b1b; }
+      .recent-offers-section {
+        margin-top: 25px;
+      }
+      .recent-offers-section h4 {
+        margin-bottom: 10px;
+        color: #000;
+      }
+      #recent-offers-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+      #recent-offers-list li {
+        padding: 8px 10px;
+        border-bottom: 1px solid #eaeaea;
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #333;
+      }
+      #recent-offers-list li:last-child {
+        border-bottom: none;
+      }
+      .anon-user {
+        color: #666;
+      }
+    </style>
+
+    <script>
+      // Configuration
+      const API_BASE_URL = 'http://localhost:3000'; // Replace with your live backend URL
+      
+      // Logic
+      document.addEventListener("DOMContentLoaded", function() {
+        const productIdInput = document.getElementById('product-id');
+        if(productIdInput && productIdInput.value) {
+          fetchOfferData(productIdInput.value);
+        }
+      });
+
+      function getAnonUserId() {
+        let userId = localStorage.getItem('shopify_offer_uid');
+        if (!userId) {
+          userId = 'anon-' + Math.random().toString(36).substr(2, 9);
+          localStorage.setItem('shopify_offer_uid', userId);
+        }
+        return userId;
+      }
+
+      // Github Pages Static Demo Mode (No Backend Required)
+      async function fetchOfferData(productId) {
+        try {
+          // Simulated delay
+          await new Promise(r => setTimeout(r, 500));
+          
+          // Dummy Offers Data
+          const offersData = {
+            product_id: productId,
+            total_offers: 7,
+            lowest_offer: 9.00,
+            highest_offer: 25.50,
+            is_window_open: true,
+            recent_offers: [
+              { user_id: 'anon-x9f', offer_price: 25.50, timestamp: new Date().toISOString() },
+              { user_id: 'anon-abc', offer_price: 22.00, timestamp: new Date(Date.now() - 3600000).toISOString() },
+              { user_id: 'anon-def', offer_price: 15.00, timestamp: new Date(Date.now() - 7200000).toISOString() }
+            ]
+          };
+          
+          // Dummy Market Data
+          const marketData = {
+            market_price: 18.50
+          };
+
+          renderDashboard(offersData, marketData);
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      function renderDashboard(offers, market) {
+        const statusContainer = document.getElementById('offer-status');
+        const formContainer = document.getElementById('offer-form-container');
+        const listContainer = document.getElementById('recent-offers-list');
+
+        if (offers.is_window_open === false) {
+          formContainer.innerHTML = '<div class="stat-box market-price-box final"><div class="label">Final Market Price</div><div class="value">$' + market.market_price.toFixed(2) + '</div><p style="font-size: 12px; margin-top: 10px; color: #000;">The 24-hour offer window has securely closed.</p></div>';
+          statusContainer.style.display = 'none'; 
+        } else {
+          if (offers.total_offers === 0) {
+            statusContainer.innerHTML = '<p>No offers yet. Be the first to make an offer!</p>';
+          } else {
+            statusContainer.innerHTML = `
+              <div class="market-stats">
+                <div class="stat-box">
+                  <div class="label">Lowest Offer</div>
+                  <div class="value">$${offers.lowest_offer.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                  <div class="label">Highest Offer</div>
+                  <div class="value">$${offers.highest_offer.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                  <div class="label">Total Offers</div>
+                  <div class="value">${offers.total_offers}</div>
+                </div>
+                <div class="stat-box market-price-box">
+                  <div class="label">Current Market Price (Median)</div>
+                  <div class="value">$${market.market_price.toFixed(2)}</div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        listContainer.innerHTML = '';
+        if (offers.recent_offers && offers.recent_offers.length > 0) {
+          offers.recent_offers.forEach(offer => {
+            const li = document.createElement('li');
+            const timeString = new Date(offer.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            li.innerHTML = `<span><strong class="anon-user">User ${offer.user_id.substring(0, 6)}</strong></span> <span>$${offer.offer_price.toFixed(2)} <small style="color: #999; margin-left: 5px;">${timeString}</small></span>`;
+            listContainer.appendChild(li);
+          });
+        } else {
+          listContainer.innerHTML = '<li>No recent offers</li>';
+        }
+      }
+
+      async function submitOffer(event) {
+        event.preventDefault();
+        
+        const submitBtn = document.getElementById('submit-offer-btn');
+        const messageEl = document.getElementById('offer-message');
+        const price = document.getElementById('offer-price').value;
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting...';
+        messageEl.className = '';
+        messageEl.innerText = '';
+
+        try {
+          // Simulate network delay
+          await new Promise(r => setTimeout(r, 800));
+
+          messageEl.className = 'success-text';
+          messageEl.innerText = `Offer of $${price} submitted successfully! (Demo Mode)`;
+          document.getElementById('offer-price').value = '';
+          
+          // In static mode, we don't actually fetch backend, we just pretend it updated
+          const listContainer = document.getElementById('recent-offers-list');
+          const li = document.createElement('li');
+          const timeString = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          li.innerHTML = `<span><strong class="anon-user">User You</strong></span> <span>$${parseFloat(price).toFixed(2)} <small style="color: #999; margin-left: 5px;">${timeString}</small></span>`;
+          listContainer.insertBefore(li, listContainer.firstChild);
+
+        } catch (error) {
+          messageEl.className = 'error-text';
+          messageEl.innerText = 'Error submitting. Please try again.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'Submit Offer';
+        }
+      }
+    </script>
+</div>
+</body>
+</html>
